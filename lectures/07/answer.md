@@ -4,23 +4,72 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行： Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`： E22T0GLJV7ZCWS
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）： HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T01:01:34.264000+00:00 2026/12/06/[$LATEST]3cfa4c836cbe4ec293ed27ed56fe9ede Using model: us.amazon.nova-lite-v1:0
+2026-12-06T01:01:36.773000+00:00 2026/12/06/[$LATEST]3cfa4c836cbe4ec293ed27ed56fe9ede Bedrock response: {"output": {"message": {"content": [{"text": "「LLM」は「Large Language Model」の略で、大規模言語モデルのことを指します。これは、自然言語処理（NLP）の分野で使用される人工知能モデルの一種であり、膨大な量のテキストデータを学習することで、自然言語を理解し生成する能力を持っています。\n\n以下にLLMの主な特徴をいくつか挙げます：\n\n1. **大規模なデータセットでの学習**：膨大な量のテキストデータ（例えば書籍、ウェブサイト、論文など）を使用して学習されます。\n   \n2. **自然言語の理解と生成**：会話、文章の要約、翻訳、質問応答、テキストの生成など、多岐にわたる自然言語処理タスクに対応できます。\n\n3. **転移学習と応用可能性**：学習した知識を異なるタスクや用途に転移させることができ、特定のタスクに特化したモデルを作り出すことができます。\n\n4. **高度な文脈理解**：長文や複雑な文脈を理解し、適切な応答や関連する情報を提供することができます。\n\n例えば、Open AssistantやGoogleのBERT、MicrosoftのTuring NLGなどのモデルがLLMに該当します。\n\nこれらのモデルは、チャットボット、自動要約ツール、翻訳ツール、コンテンツ生成ツールなど、さまざまなアプリケーションで使用されています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 6, "outputTokens": 324, "totalTokens": 330, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T01:01:36.785000+00:00 2026/12/06/[$LATEST]3cfa4c836cbe4ec293ed27ed56fe9ede REPORT RequestId: 45535a2f-31df-4a8f-86ba-b87b01f1b1fd    Duration: 4342.18 ms    Billed Duration: 4659 ms        Memory Size: 128 MB    Max Memory Used: 90 MB  Init Duration: 316.37 ms
 ```
 
 - 気づき・疑問：
+最後のLambdaのログを見ると、Memory Size 128MBのうち Max Memory Used 90MBと割と使用するのだなと思った。
 
 ## 宿題
 
